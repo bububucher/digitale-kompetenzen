@@ -5,6 +5,7 @@ export const ISLAND_COLORS = {
   red:    { main: "#d8342b", label: "Rot" },
   yellow: { main: "#e9a800", label: "Gelb" },
   blue:   { main: "#1f6fd1", label: "Blau" },
+  test:   { main: "#0b7480", label: "Testcenter" },
   hub:    { main: "#8a5a2b", label: "Stadt" },
 };
 

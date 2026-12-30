@@ -14,6 +14,7 @@ Ein Browser-Spiel auf der Original-Karte des Spielplans: Spieler:innen laufen mi
 1. Name wählen und eine (absichtlich schlichte) graue Spielfigur aussuchen.
 2. Mit Pfeiltasten/WASD, dem Steuerkreuz oder durch Antippen der Karte laufen (die Figur findet den Weg über die Brücken).
 3. Auf den vier Inseln sind die **Posten** beschriftet wie auf dem Original. Daneben stellen und **A** (Leertaste/Enter) drücken oder die Beschriftung antippen.
+   In den vier kleinen Burgen am Rand liegt das **Testcenter**: eigene Gruppe von Spezial-Posten (`island: "test"`), zählt nicht für die Garderobe.
 4. Posten lösen bringt Coins. Lösungsarten: Multiple Choice, Lösungswort (z. B. vom analogen Posten) oder «Erledigt».
 5. Wer auf **allen vier Inseln** mindestens einen Posten gelöst hat, darf in der **Garderobe** (in der Stadt) eine neue Spielfigur wählen.
 6. Steht man neben jemandem: **A** → ⚔ **Duell**. Per Zufall entweder ein **Quiz** (3 Fragen, 12 Sekunden pro Frage, danach Fun Facts) oder ein **Mini-Game** (30–40 Sekunden: Schläger-Duell, Weltraum-Abwehr, Schlange, Block-Stapler). Beide spielen gleichzeitig mit denselben Startbedingungen und sehen den Punktestand der anderen Person live. Der Anteil Mini-Games ist im Admin-Bereich einstellbar.

@@ -7,7 +7,7 @@
 //   "quiz"  – Multiple Choice, answer = Index der richtigen Option (0 = erste)
 //   "done"  – Einfach "Erledigt" klicken (Vertrauensbasis)
 
-export const CONTENT_VERSION = 7;
+export const CONTENT_VERSION = 8;
 
 const L = (label, url) => ({ label, url });
 
@@ -35,6 +35,7 @@ export const DEFAULT_CONTENT = {
     red:    { name: "Games" },
     yellow: { name: "Plattformen und Infos" },
     blue:   { name: "Zahlen und Fakten" },
+    test:   { name: "Testcenter" }, // Spezial-Posten in den vier kleinen Burgen
   },
   posts: [
     // ---------- Games (rot) ----------
@@ -61,6 +62,9 @@ export const DEFAULT_CONTENT = {
       ] },
     { id: "game-literatur", island: "red", title: "Literatur", coins: 6, type: "done",
       text: "Im oberen Stock hat es eine Sammlung von Büchern zu Games im Allgemeinen und zu konkreten Games.\n\nGibt es Games, über welche du mehr Informationen möchtest?\n\nFindest du die ersten Games, welche du gespielt hast?\n\nGibt es Informationen zu Games, welche in deiner Klasse gespielt werden?",
+      links: [] },
+    { id: "wassermuehle", island: "red", title: "Wassermühle", coins: 6, type: "done",
+      text: "Früher trieb das Wasser die Mühle an, heute brauchen Konsolen, Computer und Server Strom.\n\nWelche Geräte laufen bei dir zu Hause oder im Schulzimmer, auch wenn sie niemand benutzt? Notiere drei Ideen, wie sich im digitalen Alltag Strom sparen lässt.",
       links: [] },
 
     // ---------- Gamen im Unterricht (grün) ----------
@@ -142,6 +146,16 @@ export const DEFAULT_CONTENT = {
         L("MIKE-Studie 2021", "https://www.zhaw.ch/storage/psychologie/upload/forschung/medienpsychologie/mike/Bericht_MIKE-Studie_2021.pdf"),
         L("Medienmitteilung", "https://www.newsd.admin.ch/newsd/message/attachments/51497.pdf"),
       ] },
+
+    // ---------- Testcenter (Spezial-Posten in den vier kleinen Burgen) ----------
+    { id: "test-nord", island: "test", title: "Testcenter Nord", coins: 10, type: "quiz", question: "Welche Massnahme schützt ein Konto am besten?", options: ["Ein langes, einmaliges Passwort und die Zwei-Faktor-Anmeldung", "Ein kurzes Passwort mit Sonderzeichen, das man überall verwendet", "Ein Passwort, das man jede Woche leicht abändert"], answer: 0,
+      text: "Willkommen im Testcenter! Hier prüfst du dein Wissen.\n\nThema: Passwörter und Konten", links: [] },
+    { id: "test-ost", island: "test", title: "Testcenter Ost", coins: 10, type: "quiz", question: "Eine Mail droht mit der Sperrung deines Kontos und verlangt, dass du dich sofort über einen Link anmeldest. Was tust du?", options: ["Den Link nicht anklicken und die Website selbst im Browser aufrufen", "Den Link anklicken und prüfen, ob die Seite echt aussieht", "Auf die Mail antworten und nachfragen, ob sie echt ist"], answer: 0,
+      text: "Willkommen im Testcenter! Hier prüfst du dein Wissen.\n\nThema: Phishing erkennen", links: [] },
+    { id: "test-sued", island: "test", title: "Testcenter Süd", coins: 10, type: "quiz", question: "Ein KI-Chatbot liefert dir eine überzeugend klingende Antwort mit Quellenangabe. Was gilt?", options: ["Antwort und Quelle können erfunden sein, ich prüfe beides nach", "Mit Quellenangabe ist die Antwort sicher richtig", "KI-Chatbots machen nur bei Rechenaufgaben Fehler"], answer: 0,
+      text: "Willkommen im Testcenter! Hier prüfst du dein Wissen.\n\nThema: Künstliche Intelligenz", links: [] },
+    { id: "test-west", island: "test", title: "Testcenter West", coins: 10, type: "quiz", question: "Ein Bild steht unter der Lizenz «CC BY». Was musst du tun, wenn du es verwendest?", options: ["Urheber:in und Lizenz angeben", "Nichts, das Bild ist völlig frei", "Es darf nur privat verwendet werden"], answer: 0,
+      text: "Willkommen im Testcenter! Hier prüfst du dein Wissen.\n\nThema: Urheberrecht und Lizenzen", links: [] },
   ],
   duelQuestions: [
     {"q": "Welches Spiel gilt als eines der ersten kommerziell erfolgreichen Videospiele (1972)?", "options": ["Pong", "Pac-Man", "Tetris"], "answer": 0, "fact": "Pong erschien 1972 als Spielautomat von Atari – zwei Striche und ein Punkt reichten für einen Welterfolg."},
@@ -211,7 +225,10 @@ export const FUN_FACT_QUESTIONS = [{"q": "Welches Spiel gilt als eines der erste
 
 const UPGRADE_4 = {"james": {"type": "quiz", "question": "Welches Game ist laut JAMES-Studie 2026 bei Jugendlichen in der Schweiz am beliebtesten?", "options": ["Brawl Stars", "Grand Theft Auto V", "FIFA / EA Sports FC"], "answer": 0}, "mike": {"type": "quiz", "question": "Wie viele Primarschulkinder gamen laut MIKE-Studie 2021 mindestens einmal pro Woche?", "options": ["Etwa zwei Drittel", "Etwa ein Zehntel", "Praktisch alle (über 95 %)"], "answer": 0}, "jim-kim": {"type": "quiz", "question": "Welches Spiel steht sowohl in der KIM-Studie (Kinder) als auch in der JIM-Studie (Jugendliche) an der Spitze der Lieblingsspiele?", "options": ["Minecraft", "Fortnite", "Mario Kart"], "answer": 0}, "eu-kids-online": {"type": "quiz", "question": "Welche Altersgruppe wurde für die Studie EU Kids Online Schweiz 2025 befragt?", "options": ["9- bis 16-Jährige", "6- bis 13-Jährige", "18- bis 25-Jährige"], "answer": 0}};
 
+// Die vier Inseln (zählen für die Garderobe)
 export const ISLAND_IDS = ["green", "red", "yellow", "blue"];
+// Alle Posten-Gruppen: Inseln + Testcenter
+export const GROUP_IDS = [...ISLAND_IDS, "test"];
 
 export function mergeContent(saved) {
   // Ältere gespeicherte Inhalte (vor den Original-Posten) werden ersetzt
@@ -234,6 +251,12 @@ export function mergeContent(saved) {
       if (p.id === "games-unterricht" && p.boardItem === undefined) return { ...p, boardItem: "Game" };
       return p;
     }) };
+  }
+  // Version < 8: Posten «Wassermühle» und Testcenter ergänzen (bestehende Posten bleiben)
+  if ((saved.version || 1) < 8 && Array.isArray(saved.posts)) {
+    const have = new Set(saved.posts.map((p) => p.id));
+    const add = DEFAULT_CONTENT.posts.filter((p) => (p.id === "wassermuehle" || p.island === "test") && !have.has(p.id));
+    saved = { ...saved, posts: [...saved.posts, ...JSON.parse(JSON.stringify(add))] };
   }
   // Version 3 -> 4: Studien-Posten erhalten Multiple-Choice-Fragen (nur wenn noch «erledigt»)
   // Version < 5: neue Fun-Fact-Fragen ergänzen (bestehende Fragen bleiben)

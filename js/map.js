@@ -1,7 +1,7 @@
 // Spielwelt = Kartenbild assets/karte.jpg
-import { MASK } from "./mask.js?v=1798640911";
+import { MASK } from "./mask.js?v=1798641441";
 
-export const MAP = { w: 1670, h: 941, src: "assets/karte.jpg?v=1798640911" };
+export const MAP = { w: 1670, h: 941, src: "assets/karte.jpg?v=1798641441" };
 
 // Begehbarkeits-Raster entpacken
 const bits = (() => {
@@ -24,10 +24,13 @@ export const ISLANDS = {
   yellow: { cx: 400,  cy: 690, corner: [22, 905],  align: "left" },
   blue:   { cx: 1250, cy: 690, corner: [1646, 905], align: "right" },
 };
+// Testcenter: die vier kleinen Burgen [x, y, Radius x, Radius y]
+const CASTLES = [[848, 105, 90, 45], [1556, 432, 80, 45], [843, 838, 100, 50], [122, 434, 85, 45]];
 const HUB_RECT = [600, 300, 1085, 560]; // Burg in der Mitte
 
 export function regionAt(x, y) {
   if (x >= HUB_RECT[0] && x <= HUB_RECT[2] && y >= HUB_RECT[1] && y <= HUB_RECT[3]) return "hub";
+  if (CASTLES.some(([cx, cy, rx, ry]) => ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 <= 1)) return "test";
   let best = null, bd = Infinity;
   for (const [id, I] of Object.entries(ISLANDS)) {
     const d = (x - I.cx) ** 2 + (y - I.cy) ** 2;
@@ -43,18 +46,21 @@ export const SHOP = { x: 843, y: 440, label: "Garderobe" };
 export const POST_POS = {
   "gta-vi": [0.7934, 0.2487], "pegi-usk": [0.8623, 0.3167], "game-sammlung": [0.6497, 0.2465],
   "bartle-test": [0.7725, 0.3592], "game-literatur": [0.6946, 0.1998],
+  "wassermuehle": [0.6796, 0.3560],
   "class-dojo": [0.3078, 0.1998], "beispiele": [0.2305, 0.2317], "gamification": [0.3784, 0.2550],
   "zembi": [0.3395, 0.3443], "games-unterricht": [0.1647, 0.3146], "websters": [0.2485, 0.3560],
   "pro-juventute": [0.2545, 0.6185], "elternmagazin": [0.3323, 0.6610], "akzent": [0.1365, 0.7736],
   "medien-kindersicher": [0.2455, 0.7226], "jugend-und-medien": [0.2964, 0.8162], "zischtig": [0.3832, 0.7673],
   "medienarchiv": [0.7246, 0.6164], "100-karten": [0.8623, 0.6738], "jim-kim": [0.6557, 0.6823],
   "james": [0.8683, 0.7694], "eu-kids-online": [0.6976, 0.7991], "mike": [0.8114, 0.8119],
+  "test-nord": [0.5054, 0.1254], "test-ost": [0.9305, 0.4740], "test-sued": [0.5066, 0.9033], "test-west": [0.0719, 0.4761],
 };
 
 // Pixel-Position eines Postens (gespeicherte Position > Standard > Inselmitte)
 export function postXY(p) {
   const f = p.pos || POST_POS[p.id];
   if (f) return [f[0] * MAP.w, f[1] * MAP.h];
+  if (p.island === "test") return [843, 590]; // neuer Testcenter-Posten ohne Position: Steg südlich der Burg
   const I = ISLANDS[p.island] || ISLANDS.green;
   return [I.cx, I.cy];
 }

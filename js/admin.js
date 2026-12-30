@@ -1,9 +1,9 @@
-import { GAME_ID } from "./config.js?v=1798640911";
-import { openDB, sha256 } from "./db.js?v=1798640911";
-import { mergeContent, DEFAULT_CONTENT, ISLAND_IDS } from "./content.js?v=1798640911";
-import { MINI_GAMES, runMiniGame } from "./minigames.js?v=1798640911";
-import { MAP, postXY } from "./map.js?v=1798640911";
-import { avatarDataURL, ISLAND_COLORS } from "./sprites.js?v=1798640911";
+import { GAME_ID } from "./config.js?v=1798641441";
+import { openDB, sha256 } from "./db.js?v=1798641441";
+import { mergeContent, DEFAULT_CONTENT, GROUP_IDS } from "./content.js?v=1798641441";
+import { MINI_GAMES, runMiniGame } from "./minigames.js?v=1798641441";
+import { MAP, postXY } from "./map.js?v=1798641441";
+import { avatarDataURL, ISLAND_COLORS } from "./sprites.js?v=1798641441";
 
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -155,7 +155,7 @@ function renderPlayers() {
       <td>${esc(p.name)}</td>
       <td>${p.coins || 0}</td>
       <td>${solved.length}</td>
-      <td>${ISLAND_IDS.map((i) => `<span class="isl ${isl.has(i) ? "on" : ""}" style="background:${ISLAND_COLORS[i].main}"></span>`).join("")}</td>
+      <td>${GROUP_IDS.map((i) => `<span class="isl ${isl.has(i) ? "on" : ""}" style="background:${ISLAND_COLORS[i].main}"></span>`).join("")}</td>
       <td>${ago(p.lastSeen)}</td>
       <td><div class="acts">
         <input type="number" placeholder="±Coins" data-coins>
@@ -182,11 +182,11 @@ function renderPlayers() {
 
 // ---------------- Posten ----------------
 function renderPosts() {
-  const html = ISLAND_IDS.map((isl) => {
+  const html = GROUP_IDS.map((isl) => {
     const c = ISLAND_COLORS[isl];
     const posts = draft.posts.map((p, i) => ({ p, i })).filter(({ p }) => p.island === isl);
     return `<div class="island-group"><h2 style="background:${c.main}">${esc(draft.islands[isl]?.name || c.label)} (${posts.length})</h2>
-      <div class="card-grid">${posts.map(({ p, i }, n) => postCard(p, i, n)).join("") || "<p class='warn'>Noch keine Posten auf dieser Insel.</p>"}</div></div>`;
+      <div class="card-grid">${posts.map(({ p, i }, n) => postCard(p, i, n)).join("") || "<p class='warn'>Noch keine Posten in dieser Gruppe.</p>"}</div></div>`;
   }).join("");
   $("#post-list").innerHTML = html;
   const list = $("#post-list");
@@ -229,7 +229,7 @@ function postCard(p, i, n) {
     <div class="head"><h3>#${n + 1} ${esc(p.title)}</h3>
       <div class="acts"><button data-move="-1" data-i="${i}" title="nach oben">▲</button><button data-move="1" data-i="${i}" title="nach unten">▼</button><button data-delpost="${i}" title="löschen">✕</button></div></div>
     <div class="two">
-      <label>Insel <select data-i="${i}" data-f="island">${ISLAND_IDS.map((x) => `<option value="${x}" ${x === p.island ? "selected" : ""}>${ISLAND_COLORS[x].label}</option>`).join("")}</select></label>
+      <label>Insel / Gruppe <select data-i="${i}" data-f="island">${GROUP_IDS.map((x) => `<option value="${x}" ${x === p.island ? "selected" : ""}>${ISLAND_COLORS[x].label}</option>`).join("")}</select></label>
       <label>Coins <input type="number" min="0" ${f("coins", p.coins)}></label>
     </div>
     <label>Titel <input ${f("title", p.title)}></label>
@@ -256,7 +256,7 @@ function pickPosition(i) {
   const p = draft.posts[i];
   const wrap = document.createElement("div");
   wrap.id = "pos-picker";
-  const others = draft.posts.filter((x, j) => j !== i && ISLAND_IDS.includes(x.island)).map((x) => {
+  const others = draft.posts.filter((x, j) => j !== i && GROUP_IDS.includes(x.island)).map((x) => {
     const [px, py] = postXY(x);
     return `<span class="other" style="left:${(px / MAP.w) * 100}%;top:${(py / MAP.h) * 100}%">${esc(x.title)}</span>`;
   }).join("");
@@ -312,7 +312,7 @@ function renderSettings() {
   $("#s-epic").value = draft.settings.tierEpicPosts ?? 15;
   $("#s-legend").value = draft.settings.tierLegendWins ?? 3;
   $("#s-mini").value = draft.settings.miniGameChance ?? 50;
-  for (const i of ISLAND_IDS) $("#i-" + i).value = draft.islands[i]?.name || "";
+  for (const i of GROUP_IDS) $("#i-" + i).value = draft.islands[i]?.name || "";
   document.querySelectorAll("#tab-settings input:not([type=password])").forEach((el) => (el.oninput = markDirty));
 }
 function readSettings() {
@@ -324,7 +324,7 @@ function readSettings() {
   draft.settings.tierEpicPosts = Math.max(1, Number($("#s-epic").value) || 15);
   draft.settings.tierLegendWins = Math.max(1, Number($("#s-legend").value) || 3);
   draft.settings.miniGameChance = Math.max(0, Math.min(100, Number($("#s-mini").value) || 0));
-  for (const i of ISLAND_IDS) draft.islands[i] = { name: $("#i-" + i).value.trim() || ISLAND_COLORS[i].label };
+  for (const i of GROUP_IDS) draft.islands[i] = { name: $("#i-" + i).value.trim() || ISLAND_COLORS[i].label };
 }
 
 // ---------------- Pinnwände ----------------

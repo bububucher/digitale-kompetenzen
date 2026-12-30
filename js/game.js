@@ -1,9 +1,9 @@
-import { GAME_ID } from "./config.js?v=1798640911";
-import { openDB } from "./db.js?v=1798640911";
-import { mergeContent, ISLAND_IDS } from "./content.js?v=1798640911";
-import { MAP, walkable, regionAt, ISLANDS, START, SHOP, postXY, nearestWalkable, findPath } from "./map.js?v=1798640911";
-import { drawToken, avatarDataURL, avatarId, AVATARS, TIERS, STARTER_AVATARS, UNLOCK_AVATARS, ISLAND_COLORS, SFX, setMuted } from "./sprites.js?v=1798640911";
-import { MINI_GAMES, runMiniGame } from "./minigames.js?v=1798640911";
+import { GAME_ID } from "./config.js?v=1798641441";
+import { openDB } from "./db.js?v=1798641441";
+import { mergeContent, ISLAND_IDS, GROUP_IDS } from "./content.js?v=1798641441";
+import { MAP, walkable, regionAt, ISLANDS, START, SHOP, postXY, nearestWalkable, findPath } from "./map.js?v=1798641441";
+import { drawToken, avatarDataURL, avatarId, AVATARS, TIERS, STARTER_AVATARS, UNLOCK_AVATARS, ISLAND_COLORS, SFX, setMuted } from "./sprites.js?v=1798641441";
+import { MINI_GAMES, runMiniGame } from "./minigames.js?v=1798641441";
 
 // Fehler sichtbar machen statt still abzubrechen
 window.addEventListener("error", (e) => showFatal(e.message));
@@ -85,7 +85,7 @@ function applyTitles() {
   document.title = content.settings.title;
 }
 
-const postsOf = () => content.posts.filter((p) => ISLAND_IDS.includes(p.island));
+const postsOf = () => content.posts.filter((p) => GROUP_IDS.includes(p.island));
 
 // ============================================================
 // Startbildschirm
@@ -451,7 +451,10 @@ function draw() {
     const solved = me?.solved?.[p.id];
     const near = act?.post === p;
     const pulse = p.required && !solved && Math.floor(frameNo / 30) % 2 === 0;
-    const box = p.required && !solved
+    const special = p.island === "test"; // Testcenter: gefülltes Schild mit Goldrand
+    const box = special && !p.required
+      ? pill((solved ? "✓ " : "🏰 ") + p.title, sx, sy, { bg: solved ? c : "#12333a", fg: solved ? "#fff" : "#ffe08a", border: "#e8b93a", glow: near, size: 13 })
+      : p.required && !solved
       ? pill("★ " + p.title + " · Pflicht", sx, sy, { bg: "#ffd23f", fg: "#1d2b3a", border: "#b77900", glow: near || pulse, size: 13 })
       : pill(solved ? "✓ " + (p.required ? "★ " : "") + p.title : p.title, sx, sy, solved
         ? { bg: c, fg: "#fff", glow: near, size: 12 }
@@ -574,7 +577,7 @@ function updateHud() {
   $("#hud-coins").textContent = me.coins || 0;
   if (lastAvatar !== me.avatar) { lastAvatar = me.avatar; $("#hud-avatar").src = avatarDataURL(me.avatar); }
   const v = visitedIslands();
-  $("#hud-islands").innerHTML = ISLAND_IDS.map(
+  $("#hud-islands").innerHTML = GROUP_IDS.filter((i) => ISLAND_IDS.includes(i) || content.posts.some((p) => p.island === i)).map(
     (i) => `<span class="${v.has(i) ? "on" : ""}" style="background:${ISLAND_COLORS[i].main}" title="${esc(content.islands[i]?.name)}"></span>`
   ).join("");
   const list = ranked();
@@ -600,7 +603,7 @@ function solvedCount() { return content.posts.filter((p) => me?.solved?.[p.id]).
 function tierInfo(tier) {
   const S = content.settings;
   const needPosts = Number(S.tierEpicPosts ?? 15), needWins = Number(S.tierLegendWins ?? 3);
-  const isl = visitedIslands().size, islNeed = islandsWithPosts().length;
+  const isl = ISLAND_IDS.filter((i) => visitedIslands().has(i)).length, islNeed = islandsWithPosts().length;
   switch (tier) {
     case "rare": return { ok: isUnlocked(), text: "Auf allen vier Inseln mindestens einen Posten lösen", have: isl, need: islNeed };
     case "epic": return { ok: solvedCount() >= needPosts, text: `${needPosts} Posten lösen`, have: solvedCount(), need: needPosts };
@@ -888,6 +891,7 @@ function showInfo() {
     <p>🚶 Lauf mit den Pfeiltasten (oder WASD bzw. dem Steuerkreuz) über die Karte. Oder tippe einfach auf eine Stelle bzw. einen Posten – deine Figur läuft hin.</p>
     <p>★ Der Posten <b>Gamification</b> (gelbes Schild) ist <b>Pflicht</b> – den musst du auf jeden Fall lösen.</p>
     <p>📍 Auf den vier Inseln warten die <b>Posten</b>. Stell dich daneben und drück <b>A</b> (Leertaste/Enter) oder tippe die Beschriftung an. Für gelöste Posten gibt's Coins.</p>
+    ${content.posts.some((p) => p.island === "test") ? `<p>🏰 In den vier kleinen Burgen am Rand liegt das <b>${esc(content.islands.test?.name || "Testcenter")}</b>: Spezial-Posten, bei denen du dein Wissen prüfst.</p>` : ""}
     <p>👕 In der <b>Garderobe</b> (Stadt) warten neue Spielfiguren: 🥈 <b>Selten</b> nach allen vier Inseln, 💜 <b>Episch</b> nach ${content.settings.tierEpicPosts ?? 15} gelösten Posten, 🌈 <b>Legendär</b> nach ${content.settings.tierLegendWins ?? 3} gewonnenen Duellen.</p>
     <p>⚔ Triffst du jemanden, stell dich daneben und drück <b>A</b>: <b>Duell</b>! Per Zufall gibt's ein Quiz oder ein kurzes Mini-Game (Schläger-Duell, Weltraum-Abwehr, Schlange oder Block-Stapler). Wer gewinnt, bekommt ${content.settings.duelCoins} Coins.</p>
     <p>🗺️ Mit dem Karten-Knopf siehst du die ganze Welt. Im Ranking siehst du deinen Platz.</p>
