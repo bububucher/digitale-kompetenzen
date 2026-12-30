@@ -1,9 +1,9 @@
-import { GAME_ID } from "./config.js?v=1798641441";
-import { openDB, sha256 } from "./db.js?v=1798641441";
-import { mergeContent, DEFAULT_CONTENT, GROUP_IDS } from "./content.js?v=1798641441";
-import { MINI_GAMES, runMiniGame } from "./minigames.js?v=1798641441";
-import { MAP, postXY } from "./map.js?v=1798641441";
-import { avatarDataURL, ISLAND_COLORS } from "./sprites.js?v=1798641441";
+import { GAME_ID } from "./config.js?v=1798641719";
+import { openDB, sha256 } from "./db.js?v=1798641719";
+import { mergeContent, DEFAULT_CONTENT, GROUP_IDS } from "./content.js?v=1798641719";
+import { MINI_GAMES, runMiniGame } from "./minigames.js?v=1798641719";
+import { MAP, postXY } from "./map.js?v=1798641719";
+import { avatarDataURL, ISLAND_COLORS } from "./sprites.js?v=1798641719";
 
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -79,8 +79,9 @@ async function start() {
     toast("Alle Spieler:innen wurden entfernt.");
   };
   $("#add-post").onclick = () => {
-    draft.posts.push({ id: "p" + Date.now().toString(36), island: "red", title: "Neuer Posten", text: "", type: "done", code: "", coins: 5, question: "", options: [], answer: 0, links: [] });
+    draft.posts.push({ id: "p" + Date.now().toString(36), island: postGroup, title: "Neuer Posten", text: "", type: "done", code: "", coins: 5, question: "", options: [], answer: 0, links: [] });
     markDirty(); renderPosts();
+    $("#post-list .card:last-child").scrollIntoView({ behavior: "smooth", block: "center" });
   };
   $("#add-q").onclick = () => {
     draft.duelQuestions.push({ q: "Neue Frage?", options: ["Richtig", "Falsch", "Auch falsch"], answer: 0 });
@@ -129,6 +130,7 @@ async function saveContent() {
   readSettings();
   await db.set("content", draft);
   dirty = false;
+  renderPosts(); // Themen-Namen links aktualisieren
   $("#game-title").textContent = draft.settings.title;
   toast("Gespeichert ✓");
 }
@@ -181,14 +183,20 @@ function renderPlayers() {
 }
 
 // ---------------- Posten ----------------
+let postGroup = GROUP_IDS[0]; // gewähltes Thema
 function renderPosts() {
-  const html = GROUP_IDS.map((isl) => {
-    const c = ISLAND_COLORS[isl];
-    const posts = draft.posts.map((p, i) => ({ p, i })).filter(({ p }) => p.island === isl);
-    return `<div class="island-group"><h2 style="background:${c.main}">${esc(draft.islands[isl]?.name || c.label)} (${posts.length})</h2>
-      <div class="card-grid">${posts.map(({ p, i }, n) => postCard(p, i, n)).join("") || "<p class='warn'>Noch keine Posten in dieser Gruppe.</p>"}</div></div>`;
-  }).join("");
-  $("#post-list").innerHTML = html;
+  // Links: Themen (Inseln + Testcenter), rechts: nur die Posten des gewählten Themas
+  const inGroup = (g) => draft.posts.map((p, i) => ({ p, i })).filter(({ p }) => p.island === g);
+  const nameOf = (g) => draft.islands[g]?.name || ISLAND_COLORS[g].label;
+  $("#post-groups").innerHTML = GROUP_IDS.map((g) =>
+    `<button type="button" data-group="${g}" class="${g === postGroup ? "on" : ""}" ${g === postGroup ? 'aria-current="true"' : ""} style="--c:${ISLAND_COLORS[g].main}"><span class="name">${esc(nameOf(g))}</span><span class="num">${inGroup(g).length}</span></button>`).join("");
+  $("#post-groups").querySelectorAll("[data-group]").forEach((b) => (b.onclick = () => {
+    postGroup = b.dataset.group;
+    renderPosts();
+    if ($("#post-list").getBoundingClientRect().top < 0) $("#tab-posts").scrollIntoView();
+  }));
+  $("#post-list").innerHTML = `<div class="island-group"><h2 style="background:${ISLAND_COLORS[postGroup].main}">${esc(nameOf(postGroup))}</h2>
+    <div class="card-grid">${inGroup(postGroup).map(({ p, i }, n) => postCard(p, i, n)).join("") || "<p class='warn'>Noch keine Posten in dieser Gruppe.</p>"}</div></div>`;
   const list = $("#post-list");
   list.querySelectorAll("[data-f]").forEach((el) => {
     el.addEventListener("input", () => {
@@ -203,6 +211,7 @@ function renderPosts() {
       else if (f === "answer") p.answer = Math.max(0, (Number(el.value) || 1) - 1);
       else p[f] = el.value;
       markDirty();
+      if (f === "island") toast(`«${p.title}» ist jetzt bei «${draft.islands[p.island]?.name || ISLAND_COLORS[p.island].label}».`);
       if (f === "island" || f === "type") renderPosts();
     });
   });

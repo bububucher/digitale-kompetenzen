@@ -1,7 +1,7 @@
 // Spielwelt = Kartenbild assets/karte.jpg
-import { MASK } from "./mask.js?v=1798641441";
+import { MASK } from "./mask.js?v=1798641719";
 
-export const MAP = { w: 1670, h: 941, src: "assets/karte.jpg?v=1798641441" };
+export const MAP = { w: 1670, h: 941, src: "assets/karte.jpg?v=1798641719" };
 
 // Begehbarkeits-Raster entpacken
 const bits = (() => {

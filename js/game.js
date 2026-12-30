@@ -1,9 +1,9 @@
-import { GAME_ID } from "./config.js?v=1798641441";
-import { openDB } from "./db.js?v=1798641441";
-import { mergeContent, ISLAND_IDS, GROUP_IDS } from "./content.js?v=1798641441";
-import { MAP, walkable, regionAt, ISLANDS, START, SHOP, postXY, nearestWalkable, findPath } from "./map.js?v=1798641441";
-import { drawToken, avatarDataURL, avatarId, AVATARS, TIERS, STARTER_AVATARS, UNLOCK_AVATARS, ISLAND_COLORS, SFX, setMuted } from "./sprites.js?v=1798641441";
-import { MINI_GAMES, runMiniGame } from "./minigames.js?v=1798641441";
+import { GAME_ID } from "./config.js?v=1798641719";
+import { openDB } from "./db.js?v=1798641719";
+import { mergeContent, ISLAND_IDS, GROUP_IDS } from "./content.js?v=1798641719";
+import { MAP, walkable, regionAt, ISLANDS, START, SHOP, postXY, nearestWalkable, findPath } from "./map.js?v=1798641719";
+import { drawToken, avatarDataURL, avatarId, AVATARS, TIERS, STARTER_AVATARS, UNLOCK_AVATARS, ISLAND_COLORS, SFX, setMuted } from "./sprites.js?v=1798641719";
+import { MINI_GAMES, runMiniGame } from "./minigames.js?v=1798641719";
 
 // Fehler sichtbar machen statt still abzubrechen
 window.addEventListener("error", (e) => showFatal(e.message));

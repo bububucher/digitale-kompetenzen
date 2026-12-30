@@ -23,7 +23,7 @@ body { font-size: 15px; }
 .admin-table .acts { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
 .isl { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: 3px; opacity: .25; }
 .isl.on { opacity: 1; }
-.card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 14px; margin-bottom: 14px; }
+.card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(330px, 100%), 1fr)); gap: 14px; margin-bottom: 14px; }
 .card { background: #f7f9fb; border: 1px solid #e1e8ef; border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
 .card h3 { margin: 0; font-size: 17px; }
 .card p { font-size: 14px; color: var(--muted); margin: 0; }
@@ -36,6 +36,24 @@ body { font-size: 15px; }
 .card .two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .dot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: 6px; }
 .island-group h2 { font-size: 18px; margin: 20px 0 10px; padding: 8px 14px; color: #fff; border-radius: 999px; display: inline-block; }
+
+/* Posten: Themen links, Karten rechts */
+.post-layout { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 20px; align-items: start; }
+.post-side { position: sticky; top: 76px; display: flex; flex-direction: column; gap: 14px; }
+#post-groups { display: flex; flex-direction: column; gap: 6px; }
+#post-groups button { display: flex; align-items: center; justify-content: space-between; gap: 10px; text-align: left; font: inherit; font-weight: 500; color: var(--ink); background: #eef2f6; border: 0; border-left: 6px solid var(--c); border-radius: 12px; padding: 11px 12px; cursor: pointer; }
+#post-groups button:hover { background: #e1e8ef; }
+#post-groups button:focus-visible { outline: 3px solid var(--sea2); outline-offset: 2px; }
+#post-groups button.on { background: var(--c); color: #fff; }
+#post-groups .num { font-size: 13px; background: rgba(255,255,255,.85); color: var(--ink); border-radius: 999px; padding: 1px 8px; }
+.post-side-acts { display: flex; gap: 8px; }
+.post-side-acts .btn { flex: 1; }
+.post-layout .island-group h2 { margin-top: 0; }
+@media (max-width: 800px) {
+  .post-layout { grid-template-columns: minmax(0, 1fr); }
+  .post-side { position: static; }
+  #post-groups { flex-direction: row; flex-wrap: wrap; }
+}
 .warn { color: #b77900; font-size: 14px; }
 .pos-row { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
 
