@@ -82,7 +82,7 @@ async function init() {
 function applyTitles() {
   $("#start-title").textContent = content.settings.title;
   $("#start-sub").textContent = content.settings.subtitle || "";
-  document.title = content.settings.title + " – Gamification";
+  document.title = content.settings.title;
 }
 
 const postsOf = () => content.posts.filter((p) => ISLAND_IDS.includes(p.island));
